@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "2.0.0";
+  var VERSION = "2.0.1";
   var CATEGORIE = "QMess";
   var MAX_SELECTION = 100; // limite imposée par Outlook
 
@@ -87,7 +87,8 @@
       var existe = (liste || []).some(function (c) { return c.displayName === CATEGORIE; });
       if (existe) return true;
       return appel(function (cb) {
-        maitres.addAsync([{ displayName: CATEGORIE, color: Office.MailboxEnums.CategoryColor.Preset7 }], cb);
+        var couleurs = Office.MailboxEnums && Office.MailboxEnums.CategoryColor;
+        maitres.addAsync([{ displayName: CATEGORIE, color: couleurs ? couleurs.Preset7 : "Preset7" }], cb);
       }).then(function () { return true; });
     }).catch(function () { return false; }); // ex. boîte partagée : on exporte quand même
   }
@@ -118,7 +119,7 @@
       etat("Export " + (i + 1) + " de " + items.length + "…");
       var charge = null;
       try {
-        if (it.itemMode === Office.MailboxEnums.ItemMode.Compose || it.itemMode === "Compose") {
+        if (String(it.itemMode || "").toLowerCase() === "compose") {
           throw new Error("brouillon non pris en charge");
         }
         charge = await charger(it.itemId);
